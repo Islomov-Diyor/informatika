@@ -1,0 +1,174 @@
+<div class="max-w-3xl mx-auto px-4 py-10" id="test-app">
+  <!-- Header -->
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-xl font-bold text-gray-800"><%= test.title %></h1>
+      <p class="text-sm text-gray-500 mt-1"><%= test.questions.length %> ta savol</p>
+    </div>
+    <% if (test.timeLimit > 0) { %>
+      <div class="bg-orange-100 text-orange-700 px-4 py-2 rounded-lg font-mono text-lg font-bold" id="timer">
+        <%= test.timeLimit %>:00
+      </div>
+    <% } %>
+  </div>
+
+  <!-- Progress bar -->
+  <div class="bg-gray-200 rounded-full h-2 mb-8">
+    <div id="progress-bar" class="bg-indigo-500 h-2 rounded-full transition-all" style="width: 0%"></div>
+  </div>
+
+  <!-- Question area -->
+  <div id="question-area" class="bg-white rounded-2xl border border-gray-100 shadow-sm p-8">
+    <div class="text-xs text-gray-400 font-medium mb-4" id="question-counter">Savol 1 / <%= test.questions.length %></div>
+    <h2 class="text-lg font-semibold text-gray-800 mb-6" id="question-text"></h2>
+    <div id="options-list" class="space-y-3"></div>
+  </div>
+
+  <!-- Navigation -->
+  <div class="flex justify-between mt-6 items-center">
+    <button onclick="prevQuestion()" id="btn-prev"
+      class="px-5 py-2.5 rounded-lg border border-gray-300 text-gray-600 hover:bg-gray-50 transition text-sm font-medium disabled:opacity-40"
+      disabled>Oldingi</button>
+    <span class="text-sm text-gray-400" id="nav-info"></span>
+    <div class="flex gap-2">
+      <button onclick="nextQuestion()" id="btn-next"
+        class="px-5 py-2.5 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition text-sm font-medium">Keyingi</button>
+      <button onclick="showFinishModal()" id="btn-finish" class="hidden px-5 py-2.5 rounded-lg bg-green-600 text-white hover:bg-green-700 transition text-sm font-medium">Yakunlash</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm modal -->
+<div id="confirm-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+  <div class="bg-white rounded-2xl p-8 max-w-sm w-full mx-4 shadow-xl">
+    <h3 class="text-lg font-bold text-gray-800 mb-2">Testni yakunlash</h3>
+    <p class="text-gray-500 text-sm mb-6">Ishonchingiz komilmi? Hali javob bermagan savollar bo'lishi mumkin.</p>
+    <div class="flex gap-3">
+      <button onclick="closeModal()" class="flex-1 border border-gray-300 text-gray-600 py-2.5 rounded-lg hover:bg-gray-50 transition text-sm">Bekor qilish</button>
+      <button onclick="submitTest()" class="flex-1 bg-green-600 text-white py-2.5 rounded-lg hover:bg-green-700 transition text-sm font-medium">Ha, yakunlash</button>
+    </div>
+  </div>
+</div>
+
+<!-- Result modal -->
+<div id="result-modal" class="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50 hidden overflow-y-auto py-8">
+  <div class="bg-white rounded-2xl p-8 max-w-lg w-full mx-4 shadow-xl">
+    <div class="text-center mb-6">
+      <div id="result-icon" class="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4"></div>
+      <h3 class="text-2xl font-bold text-gray-800" id="result-title"></h3>
+      <p class="text-4xl font-bold mt-2" id="result-percentage"></p>
+      <p class="text-gray-500 text-sm mt-1" id="result-score"></p>
+    </div>
+    <div id="result-details" class="space-y-2 max-h-64 overflow-y-auto mb-6"></div>
+    <div class="flex gap-3">
+      <a href="/topics/<%= topicId %>" class="flex-1 border border-gray-300 text-gray-600 py-2.5 rounded-lg hover:bg-gray-50 transition text-sm text-center">Mavzuga qaytish</a>
+      <a href="/profile" class="flex-1 bg-indigo-600 text-white py-2.5 rounded-lg hover:bg-indigo-700 transition text-sm font-medium text-center">Profilni ko'rish</a>
+    </div>
+  </div>
+</div>
+
+<script>
+const TEST_DATA = <%- JSON.stringify(test) %>;
+const TEST_ID = '<%= test._id %>';
+const TIME_LIMIT = <%= test.timeLimit %>;
+
+let currentIdx = 0;
+const answers = {};
+let startTime = Date.now();
+let timerInterval;
+
+function renderQuestion() {
+  const q = TEST_DATA.questions[currentIdx];
+  document.getElementById('question-counter').textContent = `Savol ${currentIdx + 1} / ${TEST_DATA.questions.length}`;
+  document.getElementById('question-text').textContent = q.questionText;
+  document.getElementById('progress-bar').style.width = `${((currentIdx + 1) / TEST_DATA.questions.length) * 100}%`;
+
+  const optsList = document.getElementById('options-list');
+  optsList.innerHTML = '';
+  q.options.forEach((opt, idx) => {
+    const chosen = answers[q._id] === idx;
+    const btn = document.createElement('button');
+    btn.className = `w-full text-left px-4 py-3 rounded-xl border-2 transition text-sm font-medium ${
+      chosen ? 'border-indigo-500 bg-indigo-50 text-indigo-700' : 'border-gray-200 hover:border-indigo-300 text-gray-700'
+    }`;
+    btn.textContent = opt.text;
+    btn.onclick = () => { answers[q._id] = idx; renderQuestion(); };
+    optsList.appendChild(btn);
+  });
+
+  const isLast = currentIdx === TEST_DATA.questions.length - 1;
+  document.getElementById('btn-prev').disabled = currentIdx === 0;
+  document.getElementById('btn-next').classList.toggle('hidden', isLast);
+  document.getElementById('btn-finish').classList.toggle('hidden', !isLast);
+
+  const answered = Object.keys(answers).length;
+  document.getElementById('nav-info').textContent = `${answered} / ${TEST_DATA.questions.length} javob berildi`;
+}
+
+function nextQuestion() { if (currentIdx < TEST_DATA.questions.length - 1) { currentIdx++; renderQuestion(); } }
+function prevQuestion() { if (currentIdx > 0) { currentIdx--; renderQuestion(); } }
+function showFinishModal() { document.getElementById('confirm-modal').classList.remove('hidden'); }
+function closeModal() { document.getElementById('confirm-modal').classList.add('hidden'); }
+
+async function submitTest() {
+  closeModal();
+  if (timerInterval) clearInterval(timerInterval);
+  const timeTaken = Math.round((Date.now() - startTime) / 1000);
+  const payload = { answers: {}, timeTaken };
+  TEST_DATA.questions.forEach(q => {
+    if (answers[q._id] !== undefined) payload.answers[q._id] = answers[q._id];
+  });
+  try {
+    const res = await fetch(`/api/tests/${TEST_ID}/submit`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    showResult(data);
+  } catch (e) {
+    alert('Xatolik yuz berdi. Qayta urinib ko\'ring.');
+  }
+}
+
+function showResult(data) {
+  const passed = data.passed;
+  const icon = document.getElementById('result-icon');
+  icon.className = `w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4 ${passed ? 'bg-green-100' : 'bg-red-100'}`;
+  icon.innerHTML = passed
+    ? '<svg class="w-10 h-10 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>'
+    : '<svg class="w-10 h-10 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>';
+  document.getElementById('result-title').textContent = passed ? 'Tabriklaymiz!' : 'Muvaffaqiyatsiz';
+  document.getElementById('result-percentage').textContent = data.percentage + '%';
+  document.getElementById('result-percentage').className = `text-4xl font-bold mt-2 ${passed ? 'text-green-600' : 'text-red-600'}`;
+  document.getElementById('result-score').textContent = `${data.score} / ${data.totalPoints} ball · O'tish bali: ${data.passingScore}%`;
+
+  const details = document.getElementById('result-details');
+  details.innerHTML = data.details.map(d => `
+    <div class="flex items-start gap-3 p-3 rounded-lg ${d.isCorrect ? 'bg-green-50' : 'bg-red-50'}">
+      <span class="mt-0.5 flex-shrink-0">${d.isCorrect ? '✅' : '❌'}</span>
+      <div class="text-xs">
+        <p class="font-medium text-gray-700">${d.questionText}</p>
+        ${!d.isCorrect ? `<p class="text-green-700 mt-0.5">To'g'ri javob: ${d.correctOption}</p>` : ''}
+      </div>
+    </div>
+  `).join('');
+
+  document.getElementById('result-modal').classList.remove('hidden');
+}
+
+// Timer
+if (TIME_LIMIT > 0) {
+  let remaining = TIME_LIMIT * 60;
+  timerInterval = setInterval(() => {
+    remaining--;
+    const m = Math.floor(remaining / 60);
+    const s = remaining % 60;
+    document.getElementById('timer').textContent = `${m}:${String(s).padStart(2, '0')}`;
+    if (remaining <= 0) { clearInterval(timerInterval); submitTest(); }
+  }, 1000);
+}
+
+renderQuestion();
+</script>

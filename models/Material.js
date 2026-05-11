@@ -1,0 +1,16 @@
+const mongoose = require('mongoose');
+
+const materialSchema = new mongoose.Schema({
+  topicId: { type: mongoose.Schema.Types.ObjectId, ref: 'Topic', required: true },
+  type: { type: String, enum: ['lecture', 'lab', 'syllabus', 'other'], default: 'other' },
+  title: { type: String, required: true, trim: true },
+  description: { type: String, trim: true },
+  fileUrl: { type: String, required: true },
+  fileName: { type: String },
+  fileType: { type: String, enum: ['pdf', 'docx', 'doc'] },
+  fileSize: { type: Number, default: 0 },
+  downloadCount: { type: Number, default: 0 },
+  createdAt: { type: Date, default: Date.now }
+});
+
+module.exports = mongoose.model('Material', materialSchema);

@@ -1,0 +1,209 @@
+<div>
+  <!-- Header -->
+  <div class="flex items-center gap-3 mb-2">
+    <a href="/admin/topics" class="text-gray-400 hover:text-gray-600">← Mavzular</a>
+  </div>
+  <h1 class="text-2xl font-bold text-gray-800 mb-8"><%= topic.title %></h1>
+
+  <!-- Tabs -->
+  <div class="border-b border-gray-200 mb-8">
+    <div class="flex gap-0">
+      <button onclick="showTab('materials')" data-tab="materials" class="tab-btn px-5 py-3 text-sm font-medium border-b-2 border-indigo-600 text-indigo-600">
+        Materiallar (<%= materials.length %>)
+      </button>
+      <button onclick="showTab('videos')" data-tab="videos" class="tab-btn px-5 py-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700">
+        Videolar (<%= videos.length %>)
+      </button>
+      <button onclick="showTab('tests')" data-tab="tests" class="tab-btn px-5 py-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700">
+        Testlar (<%= tests.length %>)
+      </button>
+    </div>
+  </div>
+
+  <!-- Materials Tab -->
+  <div id="tab-materials">
+    <div class="flex justify-end mb-4">
+      <button onclick="document.getElementById('add-material-modal').classList.remove('hidden')"
+        class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition">
+        + Material yuklash
+      </button>
+    </div>
+    <% if (materials.length === 0) { %>
+      <p class="text-center text-gray-400 py-12">Materiallar yo'q</p>
+    <% } else { %>
+      <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-50">
+            <tr class="text-left text-xs text-gray-400">
+              <th class="px-5 py-3 font-medium">Nomi</th>
+              <th class="px-5 py-3 font-medium">Turi</th>
+              <th class="px-5 py-3 font-medium">Hajm</th>
+              <th class="px-5 py-3 font-medium">Yuklab olish</th>
+              <th class="px-5 py-3 font-medium">Amallar</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-50">
+            <% materials.forEach(mat => { %>
+              <tr class="hover:bg-gray-50">
+                <td class="px-5 py-3 font-medium text-gray-800"><%= mat.title %></td>
+                <td class="px-5 py-3">
+                  <span class="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded">
+                    <%= mat.fileType ? mat.fileType.toUpperCase() : '—' %>
+                  </span>
+                </td>
+                <td class="px-5 py-3 text-gray-400 text-xs">
+                  <%= mat.fileSize ? Math.round(mat.fileSize / 1024) + ' KB' : '—' %>
+                </td>
+                <td class="px-5 py-3 text-gray-500"><%= mat.downloadCount %></td>
+                <td class="px-5 py-3">
+                  <form action="/api/materials/<%= mat._id %>?_method=DELETE" method="POST"
+                    onsubmit="return confirm('Materialni o\'chirish?')">
+                    <button type="submit" class="text-xs text-red-500 hover:underline">O'chirish</button>
+                  </form>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </div>
+
+  <!-- Videos Tab -->
+  <div id="tab-videos" class="hidden">
+    <div class="flex justify-end mb-4">
+      <button onclick="document.getElementById('add-video-modal').classList.remove('hidden')"
+        class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition">
+        + Video qo'shish
+      </button>
+    </div>
+    <% if (videos.length === 0) { %>
+      <p class="text-center text-gray-400 py-12">Videolar yo'q</p>
+    <% } else { %>
+      <div class="space-y-3">
+        <% videos.forEach(vid => { %>
+          <div class="bg-white border border-gray-100 rounded-xl p-4 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <img src="https://img.youtube.com/vi/<%= vid.youtubeId %>/default.jpg" alt="" class="w-20 h-14 object-cover rounded-lg" />
+              <div>
+                <h4 class="font-medium text-gray-800 text-sm"><%= vid.title %></h4>
+                <p class="text-xs text-gray-400 mt-0.5"><%= vid.duration || '' %></p>
+              </div>
+            </div>
+            <form action="/api/videos/<%= vid._id %>?_method=DELETE" method="POST"
+              onsubmit="return confirm('Videoni o\'chirish?')">
+              <button type="submit" class="text-xs text-red-500 hover:underline">O'chirish</button>
+            </form>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+
+  <!-- Tests Tab -->
+  <div id="tab-tests" class="hidden">
+    <div class="flex justify-end mb-4">
+      <a href="/admin/topics/<%= topic._id %>/test/create"
+        class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition">
+        + Test yaratish
+      </a>
+    </div>
+    <% if (tests.length === 0) { %>
+      <p class="text-center text-gray-400 py-12">Testlar yo'q</p>
+    <% } else { %>
+      <div class="space-y-3">
+        <% tests.forEach(test => { %>
+          <div class="bg-white border border-gray-100 rounded-xl p-4 flex items-center justify-between gap-4">
+            <div>
+              <h4 class="font-medium text-gray-800"><%= test.title %></h4>
+              <p class="text-xs text-gray-400 mt-1">
+                <%= test.questions.length %> savol
+                · O'tish bali: <%= test.passingScore %>%
+                <% if (test.timeLimit > 0) { %> · <%= test.timeLimit %> daqiqa<% } %>
+              </p>
+            </div>
+            <form action="/api/tests/<%= test._id %>?_method=DELETE" method="POST"
+              onsubmit="return confirm('Testni o\'chirish?')">
+              <button type="submit" class="text-xs text-red-500 hover:underline">O'chirish</button>
+            </form>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<!-- Add Material Modal -->
+<div id="add-material-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+  <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4 shadow-xl">
+    <h2 class="text-lg font-bold text-gray-800 mb-6">Material yuklash</h2>
+    <form action="/api/topics/<%= topic._id %>/materials" method="POST" enctype="multipart/form-data" class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1.5">Nomi *</label>
+        <input type="text" name="title" required class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1.5">Turi</label>
+        <select name="type" class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <option value="lecture">Ma'ruza</option>
+          <option value="lab">Laboratoriya</option>
+          <option value="syllabus">O'quv dastur</option>
+          <option value="other">Boshqa</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1.5">Fayl (PDF, DOC, DOCX) *</label>
+        <input type="file" name="file" required accept=".pdf,.doc,.docx"
+          class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none" />
+      </div>
+      <div class="flex gap-3 pt-2">
+        <button type="button" onclick="document.getElementById('add-material-modal').classList.add('hidden')"
+          class="flex-1 border border-gray-300 text-gray-600 py-2.5 rounded-lg hover:bg-gray-50 transition text-sm">Bekor qilish</button>
+        <button type="submit" class="flex-1 bg-indigo-600 text-white py-2.5 rounded-lg hover:bg-indigo-700 transition text-sm font-medium">Yuklash</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Add Video Modal -->
+<div id="add-video-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+  <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4 shadow-xl">
+    <h2 class="text-lg font-bold text-gray-800 mb-6">Video qo'shish</h2>
+    <form action="/api/topics/<%= topic._id %>/videos" method="POST" class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1.5">Nomi *</label>
+        <input type="text" name="title" required class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1.5">YouTube URL *</label>
+        <input type="url" name="youtubeUrl" required placeholder="https://www.youtube.com/watch?v=..."
+          class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1.5">Davomiyligi (masalan: 12:34)</label>
+        <input type="text" name="duration" placeholder="12:34"
+          class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      </div>
+      <div class="flex gap-3 pt-2">
+        <button type="button" onclick="document.getElementById('add-video-modal').classList.add('hidden')"
+          class="flex-1 border border-gray-300 text-gray-600 py-2.5 rounded-lg hover:bg-gray-50 transition text-sm">Bekor qilish</button>
+        <button type="submit" class="flex-1 bg-indigo-600 text-white py-2.5 rounded-lg hover:bg-indigo-700 transition text-sm font-medium">Qo'shish</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function showTab(name) {
+  ['materials', 'videos', 'tests'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+  });
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    const active = btn.dataset.tab === name;
+    btn.classList.toggle('border-indigo-600', active);
+    btn.classList.toggle('text-indigo-600', active);
+    btn.classList.toggle('border-transparent', !active);
+    btn.classList.toggle('text-gray-500', !active);
+  });
+}
+</script>

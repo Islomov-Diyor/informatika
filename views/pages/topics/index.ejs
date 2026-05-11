@@ -1,0 +1,49 @@
+<div class="max-w-7xl mx-auto px-4 py-10">
+  <div class="flex items-center justify-between mb-8">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-800">Mavzular</h1>
+      <p class="text-gray-500 text-sm mt-1">
+        <span id="completed-count"><%= completedTopics.length %></span> / <%= topics.length %> mavzu o'rganilgan
+      </p>
+    </div>
+    <!-- Progress bar -->
+    <div class="w-48">
+      <div class="bg-gray-200 rounded-full h-3">
+        <% const pct = topics.length > 0 ? Math.round((completedTopics.length / topics.length) * 100) : 0; %>
+        <div class="bg-indigo-500 h-3 rounded-full transition-all" style="width: <%= pct %>%"></div>
+      </div>
+      <p class="text-xs text-gray-500 mt-1 text-right"><%= pct %>% bajarildi</p>
+    </div>
+  </div>
+
+  <% if (topics.length === 0) { %>
+    <div class="text-center py-20 text-gray-400">
+      <svg class="w-16 h-16 mx-auto mb-4 opacity-40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+      <p>Hozircha mavzular yo'q</p>
+    </div>
+  <% } else { %>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <% topics.forEach((topic, i) => { %>
+        <% const isDone = completedTopics.includes(topic._id.toString()); %>
+        <a href="/topics/<%= topic._id %>" class="bg-white rounded-xl border <%= isDone ? 'border-green-200' : 'border-gray-100' %> shadow-sm p-6 hover:shadow-md transition block group">
+          <div class="flex items-start justify-between mb-3">
+            <span class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0 <%= isDone ? 'bg-green-100 text-green-600' : 'bg-indigo-100 text-indigo-600' %>">
+              <% if (isDone) { %>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+              <% } else { %>
+                <%= i + 1 %>
+              <% } %>
+            </span>
+            <% if (isDone) { %>
+              <span class="text-xs bg-green-100 text-green-600 px-2 py-0.5 rounded-full font-medium">O'rganildi</span>
+            <% } %>
+          </div>
+          <h3 class="font-semibold text-gray-800 mb-2 group-hover:text-indigo-600 transition"><%= topic.title %></h3>
+          <% if (topic.description) { %>
+            <p class="text-gray-500 text-sm line-clamp-2"><%= topic.description %></p>
+          <% } %>
+        </a>
+      <% }) %>
+    </div>
+  <% } %>
+</div>

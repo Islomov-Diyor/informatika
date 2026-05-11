@@ -1,0 +1,57 @@
+<div>
+  <h1 class="text-2xl font-bold text-gray-800 mb-8">Dashboard</h1>
+
+  <!-- Stats -->
+  <div class="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-10">
+    <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-5 text-center">
+      <p class="text-3xl font-bold text-indigo-600"><%= stats.userCount %></p>
+      <p class="text-xs text-gray-500 mt-1 font-medium">Talabalar</p>
+    </div>
+    <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-5 text-center">
+      <p class="text-3xl font-bold text-blue-600"><%= stats.topicCount %></p>
+      <p class="text-xs text-gray-500 mt-1 font-medium">Mavzular</p>
+    </div>
+    <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-5 text-center">
+      <p class="text-3xl font-bold text-red-500"><%= stats.materialCount %></p>
+      <p class="text-xs text-gray-500 mt-1 font-medium">Materiallar</p>
+    </div>
+    <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-5 text-center">
+      <p class="text-3xl font-bold text-orange-500"><%= stats.videoCount %></p>
+      <p class="text-xs text-gray-500 mt-1 font-medium">Videolar</p>
+    </div>
+    <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-5 text-center">
+      <p class="text-3xl font-bold text-green-600"><%= stats.testCount %></p>
+      <p class="text-xs text-gray-500 mt-1 font-medium">Testlar</p>
+    </div>
+  </div>
+
+  <!-- Recent users -->
+  <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+    <div class="flex items-center justify-between mb-5">
+      <h2 class="font-semibold text-gray-800">So'nggi ro'yxatdan o'tganlar</h2>
+      <a href="/admin/users" class="text-sm text-indigo-600 hover:underline">Barchasi →</a>
+    </div>
+    <% if (recentUsers.length === 0) { %>
+      <p class="text-gray-400 text-sm text-center py-6">Hali foydalanuvchi yo'q</p>
+    <% } else { %>
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left text-xs text-gray-400 border-b border-gray-100">
+            <th class="pb-3 font-medium">Ism</th>
+            <th class="pb-3 font-medium">Email</th>
+            <th class="pb-3 font-medium">Sana</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-50">
+          <% recentUsers.forEach(u => { %>
+            <tr>
+              <td class="py-3 font-medium text-gray-700"><%= u.firstName %> <%= u.lastName %></td>
+              <td class="py-3 text-gray-500"><%= u.email %></td>
+              <td class="py-3 text-gray-400 text-xs"><%= new Date(u.createdAt).toLocaleDateString('uz-UZ') %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    <% } %>
+  </div>
+</div>

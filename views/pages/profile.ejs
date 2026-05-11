@@ -1,0 +1,180 @@
+<div class="max-w-5xl mx-auto px-4 py-10">
+  <h1 class="text-2xl font-bold text-gray-800 mb-8">Mening profilim</h1>
+
+  <!-- Top: user card + 3 stats -->
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-5 mb-8">
+
+    <!-- User card -->
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 text-center flex flex-col items-center justify-center">
+      <div class="w-16 h-16 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center mb-3 text-2xl font-bold">
+        <%= user.firstName.charAt(0).toUpperCase() %><%= user.lastName.charAt(0).toUpperCase() %>
+      </div>
+      <h2 class="font-bold text-gray-800 text-sm"><%= user.firstName %> <%= user.lastName %></h2>
+      <p class="text-gray-400 text-xs mt-1 break-all"><%= user.email %></p>
+      <% if (user.lastLogin) { %>
+        <p class="text-xs text-gray-400 mt-2">Oxirgi kirish:<br><%= new Date(user.lastLogin).toLocaleDateString('uz-UZ') %></p>
+      <% } %>
+    </div>
+
+    <!-- Mavzular -->
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+      <p class="text-xs text-gray-500 font-medium mb-1">O'rganilgan mavzular</p>
+      <p class="text-3xl font-bold text-indigo-600 mb-3">
+        <%= user.completedTopics.length %><span class="text-lg text-gray-400"> / <%= topicCount %></span>
+      </p>
+      <div class="bg-gray-100 rounded-full h-2.5">
+        <% const tpct = topicCount > 0 ? Math.round((user.completedTopics.length / topicCount) * 100) : 0; %>
+        <div class="bg-indigo-500 h-2.5 rounded-full transition-all" style="width:<%= tpct %>%"></div>
+      </div>
+      <p class="text-xs text-gray-400 mt-1.5 text-right"><%= tpct %>%</p>
+    </div>
+
+    <!-- Testlar -->
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+      <p class="text-xs text-gray-500 font-medium mb-1">Topshirilgan testlar</p>
+      <p class="text-3xl font-bold text-green-600 mb-3">
+        <%= testedCount %><span class="text-lg text-gray-400"> / <%= testTotal %></span>
+      </p>
+      <div class="bg-gray-100 rounded-full h-2.5">
+        <% const testpct = testTotal > 0 ? Math.round((testedCount / testTotal) * 100) : 0; %>
+        <div class="bg-green-500 h-2.5 rounded-full transition-all" style="width:<%= testpct %>%"></div>
+      </div>
+      <p class="text-xs text-gray-400 mt-1.5 text-right"><%= testpct %>%</p>
+    </div>
+
+    <!-- O'rtacha ball -->
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 flex flex-col justify-center">
+      <p class="text-xs text-gray-500 font-medium mb-1">O'rtacha test natijasi</p>
+      <p class="text-4xl font-bold mt-1 <%= avgPct >= 60 ? 'text-green-600' : avgPct > 0 ? 'text-orange-500' : 'text-gray-300' %>">
+        <%= avgPct > 0 ? avgPct + '%' : '—' %>
+      </p>
+      <% if (avgPct >= 60) { %>
+        <p class="text-xs text-green-600 mt-2 font-medium">Yaxshi natija!</p>
+      <% } else if (avgPct > 0) { %>
+        <p class="text-xs text-orange-500 mt-2">Yaxshilash mumkin</p>
+      <% } %>
+    </div>
+  </div>
+
+  <!-- Progress oynasi: mavzular bo'yicha -->
+  <div class="bg-white rounded-2xl border border-gray-100 shadow-sm mb-6 overflow-hidden">
+    <div class="px-6 py-4 border-b border-gray-50 flex items-center justify-between">
+      <h3 class="font-semibold text-gray-800">Mavzular bo'yicha progress</h3>
+      <span class="text-xs text-gray-400"><%= user.completedTopics.length %> / <%= topicCount %> o'rganilgan</span>
+    </div>
+
+    <% if (topicProgress.length === 0) { %>
+      <p class="text-center text-gray-400 py-12 text-sm">Mavzular mavjud emas</p>
+    <% } else { %>
+      <div class="divide-y divide-gray-50">
+        <% topicProgress.forEach((tp, i) => { %>
+          <div class="flex items-center gap-4 px-6 py-4 hover:bg-gray-50 transition">
+
+            <!-- Raqam / check -->
+            <span class="w-8 h-8 rounded-full flex-shrink-0 flex items-center justify-center text-xs font-bold
+              <%= tp.completed ? 'bg-green-100 text-green-600' : 'bg-gray-100 text-gray-400' %>">
+              <% if (tp.completed) { %>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+              <% } else { %>
+                <%= i + 1 %>
+              <% } %>
+            </span>
+
+            <!-- Mavzu nomi -->
+            <div class="flex-1 min-w-0">
+              <a href="/topics/<%= tp._id %>" class="font-medium text-gray-800 hover:text-indigo-600 transition text-sm">
+                <%= tp.title %>
+              </a>
+              <% if (tp.testTitle) { %>
+                <p class="text-xs text-gray-400 mt-0.5">Test: <%= tp.testTitle %></p>
+              <% } %>
+            </div>
+
+            <!-- Ko'rish holati -->
+            <span class="text-xs px-2.5 py-1 rounded-full font-medium flex-shrink-0
+              <%= tp.completed ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500' %>">
+              <%= tp.completed ? 'Ko\'rilgan' : 'Ko\'rilmagan' %>
+            </span>
+
+            <!-- Test natijasi -->
+            <div class="w-24 text-right flex-shrink-0">
+              <% if (tp.bestPct !== null) { %>
+                <span class="text-sm font-bold <%= tp.bestPct >= 60 ? 'text-green-600' : 'text-red-500' %>">
+                  <%= tp.bestPct %>%
+                </span>
+                <p class="text-xs text-gray-400"><%= tp.bestPct >= 60 ? "O'tdi" : "O'tmadi" %></p>
+              <% } else if (tp.testTitle) { %>
+                <span class="text-xs text-gray-400">Topshirilmagan</span>
+              <% } else { %>
+                <span class="text-xs text-gray-300">—</span>
+              <% } %>
+            </div>
+
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+
+  <!-- Test natijalari tarixi -->
+  <% if (allResults.length > 0) { %>
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+      <div class="px-6 py-4 border-b border-gray-50">
+        <h3 class="font-semibold text-gray-800">Barcha urinishlar tarixi</h3>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-50">
+            <tr class="text-left text-xs text-gray-400">
+              <th class="px-6 py-3 font-medium">Sana</th>
+              <th class="px-6 py-3 font-medium">Test</th>
+              <th class="px-6 py-3 font-medium">Ball</th>
+              <th class="px-6 py-3 font-medium">Natija</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-50">
+            <%
+              // best result IDs to bold them
+              const bestIds = new Set(bestResults.map(r => r.completedAt ? r.completedAt.toString() : ''));
+              allResults.slice().reverse().forEach(r => {
+                const isBest = bestResults.some(b =>
+                  b.testId && r.testId &&
+                  b.testId._id.toString() === r.testId._id.toString() &&
+                  b.completedAt.toString() === r.completedAt.toString()
+                );
+            %>
+              <tr class="hover:bg-gray-50 transition <%= isBest ? 'bg-indigo-50/30' : '' %>">
+                <td class="px-6 py-3 text-gray-400 text-xs whitespace-nowrap">
+                  <%= new Date(r.completedAt).toLocaleDateString('uz-UZ') %>
+                </td>
+                <td class="px-6 py-3 text-gray-700 max-w-[200px] truncate">
+                  <span class="<%= isBest ? 'font-semibold' : '' %>">
+                    <%= r.testId && r.testId.title ? r.testId.title : 'Test' %>
+                  </span>
+                  <% if (isBest) { %>
+                    <span class="ml-1 text-xs text-indigo-500 font-medium">★ eng yaxshi</span>
+                  <% } %>
+                </td>
+                <td class="px-6 py-3 text-gray-500 whitespace-nowrap">
+                  <%= r.score %> / <%= r.totalQuestions %>
+                </td>
+                <td class="px-6 py-3 whitespace-nowrap">
+                  <span class="px-2 py-0.5 rounded-full text-xs font-medium
+                    <%= r.percentage >= 60 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-600' %>">
+                    <%= r.percentage %>%
+                  </span>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  <% } else { %>
+    <div class="text-center py-12 text-gray-400">
+      <svg class="w-12 h-12 mx-auto mb-3 opacity-30" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+      <p class="text-sm">Hali test topshirilmagan</p>
+      <a href="/topics" class="text-indigo-600 hover:underline text-sm mt-2 inline-block">Mavzularga o'tish →</a>
+    </div>
+  <% } %>
+</div>

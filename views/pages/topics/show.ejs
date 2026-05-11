@@ -1,0 +1,144 @@
+<div class="max-w-5xl mx-auto px-4 py-10">
+  <!-- Breadcrumb -->
+  <nav class="text-sm text-gray-500 mb-6">
+    <a href="/topics" class="hover:text-indigo-600">Mavzular</a>
+    <span class="mx-2">/</span>
+    <span class="text-gray-800"><%= topic.title %></span>
+  </nav>
+
+  <h1 class="text-2xl font-bold text-gray-800 mb-2"><%= topic.title %></h1>
+  <% if (topic.description) { %>
+    <p class="text-gray-500 mb-6"><%= topic.description %></p>
+  <% } %>
+
+  <!-- Tabs -->
+  <div class="border-b border-gray-200 mb-8">
+    <div class="flex gap-0" id="tabs">
+      <button onclick="showTab('materials')" data-tab="materials" class="tab-btn px-5 py-3 text-sm font-medium border-b-2 border-indigo-600 text-indigo-600">
+        Materiallar (<%= materials.length %>)
+      </button>
+      <button onclick="showTab('videos')" data-tab="videos" class="tab-btn px-5 py-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700">
+        Videolar (<%= videos.length %>)
+      </button>
+      <button onclick="showTab('tests')" data-tab="tests" class="tab-btn px-5 py-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700">
+        Testlar (<%= tests.length %>)
+      </button>
+    </div>
+  </div>
+
+  <!-- Materials Tab -->
+  <div id="tab-materials">
+    <% if (materials.length === 0) { %>
+      <p class="text-gray-400 text-center py-12">Materiallar mavjud emas</p>
+    <% } else { %>
+      <div class="space-y-3">
+        <% materials.forEach(mat => { %>
+          <div class="bg-white border border-gray-100 rounded-xl p-5 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-4 min-w-0">
+              <div class="w-10 h-10 rounded-lg flex-shrink-0 flex items-center justify-center
+                <%= mat.fileType === 'pdf' ? 'bg-red-100 text-red-600' : 'bg-blue-100 text-blue-600' %>">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              </div>
+              <div class="min-w-0">
+                <h4 class="font-medium text-gray-800 text-sm truncate"><%= mat.title %></h4>
+                <p class="text-xs text-gray-400 mt-0.5">
+                  <%= mat.fileType ? mat.fileType.toUpperCase() : '' %>
+                  <% if (mat.fileSize) { %> · <%= Math.round(mat.fileSize / 1024) %> KB<% } %>
+                  <% if (mat.type) { %>
+                    · <span class="capitalize"><%= mat.type === 'lecture' ? 'Ma\'ruza' : mat.type === 'lab' ? 'Laboratoriya' : mat.type === 'syllabus' ? 'Dastur' : 'Boshqa' %></span>
+                  <% } %>
+                </p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 flex-shrink-0">
+              <% if (mat.fileType === 'pdf') { %>
+                <a href="/uploads/materials/<%= mat.fileUrl.split('/').pop() %>" target="_blank"
+                  class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-600 px-3 py-1.5 rounded-lg transition">Ko'rish</a>
+              <% } %>
+              <a href="/api/materials/<%= mat._id %>/download"
+                class="text-xs bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg transition">Yuklab olish</a>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+
+  <!-- Videos Tab -->
+  <div id="tab-videos" class="hidden">
+    <% if (videos.length === 0) { %>
+      <p class="text-gray-400 text-center py-12">Videolar mavjud emas</p>
+    <% } else { %>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <% videos.forEach(vid => { %>
+          <div class="bg-white border border-gray-100 rounded-xl overflow-hidden">
+            <div class="aspect-video">
+              <iframe src="https://www.youtube.com/embed/<%= vid.youtubeId %>"
+                frameborder="0" allowfullscreen
+                class="w-full h-full"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture">
+              </iframe>
+            </div>
+            <div class="p-4">
+              <h4 class="font-medium text-gray-800 text-sm"><%= vid.title %></h4>
+              <% if (vid.duration) { %>
+                <p class="text-xs text-gray-400 mt-1">Davomiyligi: <%= vid.duration %></p>
+              <% } %>
+              <% if (vid.description) { %>
+                <p class="text-xs text-gray-500 mt-1"><%= vid.description %></p>
+              <% } %>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+
+  <!-- Tests Tab -->
+  <div id="tab-tests" class="hidden">
+    <% if (tests.length === 0) { %>
+      <p class="text-gray-400 text-center py-12">Testlar mavjud emas</p>
+    <% } else { %>
+      <div class="space-y-3">
+        <% tests.forEach(test => { %>
+          <div class="bg-white border border-gray-100 rounded-xl p-5 flex items-center justify-between gap-4">
+            <div>
+              <h4 class="font-medium text-gray-800"><%= test.title %></h4>
+              <p class="text-sm text-gray-400 mt-1">
+                <%= test.questions.length %> savol
+                <% if (test.timeLimit > 0) { %> · <%= test.timeLimit %> daqiqa<% } else { %> · Vaqt cheksiz<% } %>
+                · O'tish bali: <%= test.passingScore %>%
+              </p>
+            </div>
+            <a href="/topics/<%= topic._id %>/test/<%= test._id %>"
+              class="bg-indigo-600 text-white text-sm px-5 py-2 rounded-lg hover:bg-indigo-700 transition font-medium flex-shrink-0">
+              Boshlash
+            </a>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<script>
+  // Mark topic as completed via AJAX
+  fetch('/api/topics/<%= topic._id %>/complete', { method: 'POST', credentials: 'include' }).catch(() => {});
+
+  function showTab(name) {
+    ['materials', 'videos', 'tests'].forEach(t => {
+      document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+    });
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      const active = btn.dataset.tab === name;
+      btn.classList.toggle('border-indigo-600', active);
+      btn.classList.toggle('text-indigo-600', active);
+      btn.classList.toggle('border-transparent', !active);
+      btn.classList.toggle('text-gray-500', !active);
+    });
+  }
+
+  // Handle hash-based tab switching
+  const hash = location.hash.replace('#', '');
+  if (['materials', 'videos', 'tests'].includes(hash)) showTab(hash);
+</script>

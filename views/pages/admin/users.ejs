@@ -1,0 +1,75 @@
+<div>
+  <h1 class="text-2xl font-bold text-gray-800 mb-8">Foydalanuvchilar</h1>
+
+  <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+    <% if (users.length === 0) { %>
+      <p class="text-center text-gray-400 py-16">Foydalanuvchilar yo'q</p>
+    <% } else { %>
+      <table class="w-full text-sm">
+        <thead class="bg-gray-50">
+          <tr class="text-left text-xs text-gray-400">
+            <th class="px-6 py-4 font-medium">Ism</th>
+            <th class="px-6 py-4 font-medium">Email</th>
+            <th class="px-6 py-4 font-medium">Mavzular</th>
+            <th class="px-6 py-4 font-medium">Testlar</th>
+            <th class="px-6 py-4 font-medium">Ro'yxat sanasi</th>
+            <th class="px-6 py-4 font-medium">Amallar</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-50">
+          <% users.forEach(u => { %>
+            <tr class="hover:bg-gray-50 transition">
+              <td class="px-6 py-4 font-medium text-gray-800"><%= u.firstName %> <%= u.lastName %></td>
+              <td class="px-6 py-4 text-gray-500"><%= u.email %></td>
+              <td class="px-6 py-4 text-gray-500"><%= u.completedTopics.length %> / <%= topicCount %></td>
+              <td class="px-6 py-4 text-gray-500"><%= u.testResults.length %></td>
+              <td class="px-6 py-4 text-gray-400 text-xs"><%= new Date(u.createdAt).toLocaleDateString('uz-UZ') %></td>
+              <td class="px-6 py-4">
+                <button onclick='showUserResults(<%- JSON.stringify(u) %>)'
+                  class="text-xs text-indigo-600 hover:underline">Natijalar</button>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    <% } %>
+  </div>
+</div>
+
+<!-- Results Modal -->
+<div id="results-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+  <div class="bg-white rounded-2xl p-8 max-w-lg w-full mx-4 shadow-xl max-h-[80vh] flex flex-col">
+    <div class="flex items-center justify-between mb-5">
+      <h2 class="text-lg font-bold text-gray-800" id="modal-user-name">Foydalanuvchi natijalari</h2>
+      <button onclick="document.getElementById('results-modal').classList.add('hidden')" class="text-gray-400 hover:text-gray-600">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div id="modal-results" class="overflow-y-auto flex-1"></div>
+  </div>
+</div>
+
+<script>
+function showUserResults(user) {
+  document.getElementById('modal-user-name').textContent = `${user.firstName} ${user.lastName} — natijalari`;
+  const container = document.getElementById('modal-results');
+
+  if (!user.testResults || user.testResults.length === 0) {
+    container.innerHTML = '<p class="text-gray-400 text-sm text-center py-8">Hali test topshirilmagan</p>';
+  } else {
+    container.innerHTML = `<div class="space-y-2">
+      ${user.testResults.map(r => `
+        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl text-sm">
+          <div>
+            <p class="font-medium text-gray-700">${r.testId || 'Test'}</p>
+            <p class="text-xs text-gray-400 mt-0.5">${new Date(r.completedAt).toLocaleDateString('uz-UZ')}</p>
+          </div>
+          <span class="font-semibold ${r.percentage >= 60 ? 'text-green-600' : 'text-red-500'}">${r.percentage}%</span>
+        </div>
+      `).join('')}
+    </div>`;
+  }
+
+  document.getElementById('results-modal').classList.remove('hidden');
+}
+</script>

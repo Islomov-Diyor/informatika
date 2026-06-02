@@ -1,9 +1,9 @@
-const path = require('path');
 const { validationResult } = require('express-validator');
 const Material = require('../models/Material');
 const Video = require('../models/Video');
 const Test = require('../models/Test');
 const { sections, getSection } = require('../config/sections');
+const { saveUploadedMaterial } = require('../utils/fileStorage');
 
 function sectionOr404(req, res, layout = 'layouts/main') {
   const section = getSection(req.params.slug);
@@ -128,16 +128,13 @@ exports.uploadMaterial = async (req, res) => {
   }
 
   try {
-    const ext = path.extname(req.file.originalname).toLowerCase().replace('.', '');
+    const storedFile = await saveUploadedMaterial(req.file);
     await Material.create({
       section: section.slug,
       type: getMaterialType(section, req.body.type),
       title: req.body.title,
       description: req.body.description || '',
-      fileUrl: `/uploads/materials/${req.file.filename}`,
-      fileName: req.file.originalname,
-      fileType: ext,
-      fileSize: req.file.size
+      ...storedFile
     });
     req.flash('success', 'Material yuklandi');
     res.redirect(`/admin/sections/${section.slug}`);

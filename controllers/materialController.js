@@ -1,7 +1,7 @@
 const path = require('path');
-const fs = require('fs');
 const { validationResult } = require('express-validator');
 const Material = require('../models/Material');
+const { saveUploadedMaterial, removeStoredMaterial } = require('../utils/fileStorage');
 
 // GET /api/topics/:id/materials
 exports.getByTopic = async (req, res) => {
@@ -28,16 +28,13 @@ exports.upload = async (req, res) => {
     return res.redirect(`/admin/topics/${req.params.id}`);
   }
   try {
-    const ext = path.extname(req.file.originalname).toLowerCase().replace('.', '');
+    const storedFile = await saveUploadedMaterial(req.file);
     await Material.create({
       topicId: req.params.id,
       type: req.body.type || 'other',
       title: req.body.title,
       description: req.body.description || '',
-      fileUrl: `/uploads/materials/${req.file.filename}`,
-      fileName: req.file.originalname,
-      fileType: ext,
-      fileSize: req.file.size
+      ...storedFile
     });
     if (isAjax) return res.json({ ok: true });
     req.flash('success', 'Material muvaffaqiyatli yuklandi');
@@ -58,8 +55,7 @@ exports.remove = async (req, res) => {
       req.flash('error', 'Material topilmadi');
       return res.redirect('back');
     }
-    const filePath = path.join(__dirname, '../public', material.fileUrl);
-    if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+    await removeStoredMaterial(material);
     const topicId = material.topicId;
     const section = material.section;
     await material.deleteOne();
@@ -79,6 +75,7 @@ exports.download = async (req, res) => {
     if (!material) return res.status(404).send('Topilmadi');
     material.downloadCount += 1;
     await material.save();
+    if (/^https?:\/\//i.test(material.fileUrl)) return res.redirect(material.fileUrl);
     const filePath = path.join(__dirname, '../public', material.fileUrl);
     res.download(filePath, material.fileName || path.basename(filePath));
   } catch (err) {

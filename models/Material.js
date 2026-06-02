@@ -10,6 +10,8 @@ const materialSchema = new mongoose.Schema({
   fileName: { type: String },
   fileType: { type: String, enum: ['pdf', 'docx', 'doc'] },
   fileSize: { type: Number, default: 0 },
+  storage: { type: String, enum: ['local', 'cloudinary'], default: 'local' },
+  storageId: { type: String },
   downloadCount: { type: Number, default: 0 },
   createdAt: { type: Date, default: Date.now }
 });

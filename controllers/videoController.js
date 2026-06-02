@@ -60,9 +60,10 @@ exports.remove = async (req, res) => {
       return res.redirect('back');
     }
     const topicId = video.topicId;
+    const section = video.section;
     await video.deleteOne();
     req.flash('success', 'Video o\'chirildi');
-    res.redirect(`/admin/topics/${topicId}`);
+    res.redirect(topicId ? `/admin/topics/${topicId}` : `/admin/sections/${section}`);
   } catch (err) {
     console.error(err);
     req.flash('error', 'Xatolik yuz berdi');

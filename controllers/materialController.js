@@ -61,9 +61,10 @@ exports.remove = async (req, res) => {
     const filePath = path.join(__dirname, '../public', material.fileUrl);
     if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
     const topicId = material.topicId;
+    const section = material.section;
     await material.deleteOne();
     req.flash('success', 'Material o\'chirildi');
-    res.redirect(`/admin/topics/${topicId}`);
+    res.redirect(topicId ? `/admin/topics/${topicId}` : `/admin/sections/${section}`);
   } catch (err) {
     console.error(err);
     req.flash('error', 'Xatolik yuz berdi');

@@ -1,0 +1,85 @@
+<div class="max-w-6xl mx-auto px-4 py-10">
+  <nav class="text-sm text-gray-500 mb-6">
+    <a href="/sections" class="hover:text-indigo-600">Bo'limlar</a>
+    <span class="mx-2">/</span>
+    <span class="text-gray-800"><%= section.title %></span>
+  </nav>
+
+  <div class="mb-8">
+    <h1 class="text-2xl font-bold text-gray-800"><%= section.title %></h1>
+    <p class="text-gray-500 mt-2"><%= section.description %></p>
+  </div>
+
+  <% if (section.kind === 'videos') { %>
+    <% if (videos.length === 0) { %>
+      <p class="text-gray-400 text-center py-12 bg-white rounded-xl border border-gray-100">Bu bo'limda hali videodars yo'q</p>
+    <% } else { %>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <% videos.forEach(vid => { %>
+          <div class="bg-white border border-gray-100 rounded-xl overflow-hidden shadow-sm">
+            <div class="aspect-video">
+              <iframe src="https://www.youtube.com/embed/<%= vid.youtubeId %>"
+                frameborder="0" allowfullscreen class="w-full h-full"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+            </div>
+            <div class="p-4">
+              <h2 class="font-medium text-gray-800"><%= vid.title %></h2>
+              <% if (vid.duration) { %><p class="text-xs text-gray-400 mt-1">Davomiyligi: <%= vid.duration %></p><% } %>
+              <% if (vid.description) { %><p class="text-sm text-gray-500 mt-2"><%= vid.description %></p><% } %>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  <% } else if (section.kind === 'tests') { %>
+    <% if (tests.length === 0) { %>
+      <p class="text-gray-400 text-center py-12 bg-white rounded-xl border border-gray-100">Bu bo'limda hali test yo'q</p>
+    <% } else { %>
+      <div class="space-y-3">
+        <% tests.forEach(test => { %>
+          <div class="bg-white border border-gray-100 rounded-xl p-5 flex items-center justify-between gap-4">
+            <div>
+              <h2 class="font-medium text-gray-800"><%= test.title %></h2>
+              <p class="text-sm text-gray-400 mt-1">
+                <%= test.questions.length %> savol
+                <% if (test.timeLimit > 0) { %> · <%= test.timeLimit %> daqiqa<% } else { %> · Vaqt cheksiz<% } %>
+                · O'tish bali: <%= test.passingScore %>%
+              </p>
+            </div>
+            <a href="/sections/<%= section.slug %>/test/<%= test._id %>"
+              class="bg-indigo-600 text-white text-sm px-5 py-2 rounded-lg hover:bg-indigo-700 transition font-medium flex-shrink-0">
+              Boshlash
+            </a>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  <% } else { %>
+    <% if (materials.length === 0) { %>
+      <p class="text-gray-400 text-center py-12 bg-white rounded-xl border border-gray-100">Bu bo'limda hali material yo'q</p>
+    <% } else { %>
+      <div class="space-y-3">
+        <% materials.forEach(mat => { %>
+          <div class="bg-white border border-gray-100 rounded-xl p-5 flex items-center justify-between gap-4">
+            <div class="min-w-0">
+              <h2 class="font-medium text-gray-800 truncate"><%= mat.title %></h2>
+              <% if (mat.description) { %><p class="text-sm text-gray-500 mt-1"><%= mat.description %></p><% } %>
+              <p class="text-xs text-gray-400 mt-1">
+                <%= mat.fileType ? mat.fileType.toUpperCase() : 'FAYL' %>
+                <% if (mat.fileSize) { %> · <%= Math.round(mat.fileSize / 1024) %> KB<% } %>
+              </p>
+            </div>
+            <div class="flex items-center gap-2 flex-shrink-0">
+              <% if (mat.fileType === 'pdf') { %>
+                <a href="<%= mat.fileUrl %>" target="_blank"
+                  class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-600 px-3 py-1.5 rounded-lg transition">Ko'rish</a>
+              <% } %>
+              <a href="/api/materials/<%= mat._id %>/download"
+                class="text-xs bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg transition">Yuklab olish</a>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  <% } %>
+</div>

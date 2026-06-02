@@ -12,7 +12,8 @@ const questionSchema = new mongoose.Schema({
 }, { _id: true });
 
 const testSchema = new mongoose.Schema({
-  topicId: { type: mongoose.Schema.Types.ObjectId, ref: 'Topic', required: true },
+  topicId: { type: mongoose.Schema.Types.ObjectId, ref: 'Topic' },
+  section: { type: String, trim: true, default: 'mavzular-modullar', index: true },
   title: { type: String, required: true, trim: true },
   questions: [questionSchema],
   timeLimit: { type: Number, default: 0 },

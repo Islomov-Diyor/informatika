@@ -1,7 +1,8 @@
 const mongoose = require('mongoose');
 
 const materialSchema = new mongoose.Schema({
-  topicId: { type: mongoose.Schema.Types.ObjectId, ref: 'Topic', required: true },
+  topicId: { type: mongoose.Schema.Types.ObjectId, ref: 'Topic' },
+  section: { type: String, trim: true, default: 'mavzular-modullar', index: true },
   type: { type: String, enum: ['lecture', 'lab', 'syllabus', 'other'], default: 'other' },
   title: { type: String, required: true, trim: true },
   description: { type: String, trim: true },

@@ -24,6 +24,7 @@ const expressLayouts = require('express-ejs-layouts');
 const connectDB = require('./config/db');
 const User = require('./models/User');
 const Topic = require('./models/Topic');
+const { sections } = require('./config/sections');
 
 const app = express();
 
@@ -76,6 +77,7 @@ app.use((req, res, next) => {
   res.locals.success = req.flash('success');
   res.locals.error = req.flash('error');
   res.locals.currentUser = null;
+  res.locals.sections = sections;
 
   const token = req.cookies && req.cookies.token;
   if (token) {
@@ -93,6 +95,7 @@ app.use('/', require('./routes/topics'));
 app.use('/', require('./routes/materials'));
 app.use('/', require('./routes/videos'));
 app.use('/', require('./routes/tests'));
+app.use('/', require('./routes/sections'));
 app.use('/', require('./routes/admin'));
 
 // Profile page
@@ -105,7 +108,7 @@ app.get('/profile', auth, async (req, res) => {
         .populate('testResults.testId', 'title topicId')
         .populate('completedTopics', 'title'),
       Topic.find({ isPublished: true }).sort({ order: 1, createdAt: 1 }),
-      Test.find({}).select('title topicId')
+      Test.find({ topicId: { $exists: true, $ne: null } }).select('title topicId')
     ]);
 
     // Best result per test
@@ -170,7 +173,7 @@ app.get('/profile', auth, async (req, res) => {
 app.get('/', async (req, res) => {
   try {
     const topics = await Topic.find({ isPublished: true }).sort({ order: 1, createdAt: 1 }).limit(6);
-    res.render('pages/index', { title: 'IAT Platform', layout: 'layouts/main', topics });
+    res.render('pages/index', { title: 'Informatika va axborot texnologiyalari', layout: 'layouts/main', topics });
   } catch (err) {
     res.status(500).render('pages/errors/500', { title: 'Xato', layout: 'layouts/main' });
   }

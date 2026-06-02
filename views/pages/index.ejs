@@ -10,14 +10,77 @@
         <a href="/register" class="bg-white text-indigo-700 px-8 py-3 rounded-lg font-semibold hover:bg-indigo-50 transition text-lg">Boshlash</a>
         <a href="/login" class="border border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-white hover:text-indigo-700 transition text-lg">Kirish</a>
       </div>
-    <% } else { %>
-      <a href="/topics" class="bg-white text-indigo-700 px-8 py-3 rounded-lg font-semibold hover:bg-indigo-50 transition text-lg inline-block">Mavzularga o'tish</a>
     <% } %>
   </div>
 </section>
 
+<!-- Main sections -->
+<% if (currentUser && sections && sections.length > 0) { %>
+<section class="py-12 bg-white">
+  <div class="max-w-7xl mx-auto px-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <% sections.forEach(section => { %>
+        <%
+          const colorMap = {
+            indigo: 'bg-indigo-50 text-indigo-600 border-indigo-100',
+            blue: 'bg-blue-50 text-blue-600 border-blue-100',
+            red: 'bg-red-50 text-red-600 border-red-100',
+            emerald: 'bg-emerald-50 text-emerald-600 border-emerald-100',
+            orange: 'bg-orange-50 text-orange-600 border-orange-100',
+            green: 'bg-green-50 text-green-600 border-green-100',
+            purple: 'bg-purple-50 text-purple-600 border-purple-100',
+            cyan: 'bg-cyan-50 text-cyan-600 border-cyan-100',
+            amber: 'bg-amber-50 text-amber-600 border-amber-100',
+            sky: 'bg-sky-50 text-sky-600 border-sky-100',
+            rose: 'bg-rose-50 text-rose-600 border-rose-100',
+            slate: 'bg-slate-50 text-slate-600 border-slate-100'
+          };
+          const iconClass = colorMap[section.color] || colorMap.indigo;
+        %>
+        <a href="<%= section.path || ('/sections/' + section.slug) %>"
+          class="bg-white border border-gray-100 rounded-xl p-5 hover:shadow-md hover:border-indigo-200 transition block">
+          <div class="flex items-start gap-4">
+            <div class="w-12 h-12 rounded-xl border flex items-center justify-center flex-shrink-0 <%= iconClass %>">
+              <% if (section.icon === 'video') { %>
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+              <% } else if (section.icon === 'test') { %>
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5h6M9 13l2 2 4-4M7 3h10a2 2 0 012 2v14a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z"/></svg>
+              <% } else if (section.icon === 'modules') { %>
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h7v7H4V6zm9 0h7v7h-7V6zM4 15h7v3H4v-3zm9 0h7v3h-7v-3z"/></svg>
+              <% } else if (section.icon === 'links') { %>
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 13a5 5 0 007.07 0l2-2a5 5 0 00-7.07-7.07l-1.15 1.15M14 11a5 5 0 00-7.07 0l-2 2A5 5 0 0012 20.07l1.15-1.15"/></svg>
+              <% } else if (section.icon === 'qa') { %>
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h8M8 14h5m-9 5l3-3h10a3 3 0 003-3V7a3 3 0 00-3-3H7a3 3 0 00-3 3v12z"/></svg>
+              <% } else if (section.icon === 'portfolio') { %>
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h4a2 2 0 012 2v1h3a2 2 0 012 2v7a2 2 0 01-2 2H5a2 2 0 01-2-2v-7a2 2 0 012-2h3V8a2 2 0 012-2zm0 3h4V8h-4v1z"/></svg>
+              <% } else if (section.icon === 'project') { %>
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7h16M4 7v10a2 2 0 002 2h12a2 2 0 002-2V7M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2M8 12h8"/></svg>
+              <% } else if (section.icon === 'glossary') { %>
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 4h10a4 4 0 010 8H5V4zm0 8h11a4 4 0 010 8H5v-8z"/></svg>
+              <% } else if (section.icon === 'guide') { %>
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v12m-6-9h12M5 4h14a2 2 0 012 2v14l-4-2-4 2-4-2-4 2V6a2 2 0 012-2z"/></svg>
+              <% } else if (section.icon === 'tasks') { %>
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 11l2 2 4-4M7 7h10M7 17h10M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z"/></svg>
+              <% } else if (section.icon === 'info') { %>
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 17v-6m0-4h.01M12 21a9 9 0 100-18 9 9 0 000 18z"/></svg>
+              <% } else { %>
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.5L19 9.5V19a2 2 0 01-2 2z"/></svg>
+              <% } %>
+            </div>
+            <div class="min-w-0">
+              <h3 class="font-semibold text-gray-800 text-sm leading-5"><%= section.title %></h3>
+              <p class="text-xs text-gray-500 mt-2 line-clamp-2"><%= section.description %></p>
+            </div>
+          </div>
+        </a>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<% } %>
+
 <!-- Features -->
-<section class="py-16 bg-white">
+<section class="py-16 bg-gray-50">
   <div class="max-w-7xl mx-auto px-4">
     <h2 class="text-2xl font-bold text-gray-800 text-center mb-10">Platform imkoniyatlari</h2>
     <div class="grid grid-cols-1 md:grid-cols-3 gap-8">

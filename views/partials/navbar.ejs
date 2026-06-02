@@ -1,10 +1,11 @@
 <nav class="bg-indigo-700 text-white shadow-md">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     <div class="flex items-center justify-between h-16">
-      <a href="/" class="text-xl font-bold tracking-tight">IAT Platform</a>
-      <div class="flex items-center gap-4">
+      <a href="/" class="text-base sm:text-lg font-bold tracking-tight">Informatika va axborot texnologiyalari</a>
+      <div class="flex items-center gap-4 flex-wrap justify-end">
         <% if (currentUser) { %>
-          <a href="/topics" class="hover:text-indigo-200 transition text-sm font-medium">Mavzular</a>
+          <a href="/" class="hover:text-indigo-200 transition text-sm font-medium">Bosh sahifa</a>
+          <a href="/sections" class="hover:text-indigo-200 transition text-sm font-medium">Bo'limlar</a>
           <a href="/profile" class="hover:text-indigo-200 transition text-sm font-medium">Profil</a>
           <% if (currentUser.role === 'admin') { %>
             <a href="/admin" class="bg-slate-800 px-3 py-1.5 rounded text-sm hover:bg-slate-700 transition">Admin</a>

@@ -38,7 +38,7 @@ exports.create = async (req, res) => {
   if (!errors.isEmpty()) {
     if (isAjax) return res.status(400).json({ error: errors.array()[0].msg });
     req.flash('error', errors.array()[0].msg);
-    return res.redirect(`/admin/topics/${req.params.id}/test/create`);
+    return res.redirect(req.params.slug ? `/admin/sections/${req.params.slug}/test/create` : `/admin/topics/${req.params.id}/test/create`);
   }
   try {
     const { title, timeLimit, passingScore, questions } = req.body;
@@ -52,7 +52,8 @@ exports.create = async (req, res) => {
     })) : [];
 
     const test = await Test.create({
-      topicId: req.params.id,
+      topicId: req.params.id || undefined,
+      section: req.params.slug || 'mavzular-modullar',
       title,
       timeLimit: parseInt(timeLimit) || 0,
       passingScore: parseInt(passingScore) || 60,
@@ -60,12 +61,12 @@ exports.create = async (req, res) => {
     });
     if (isAjax) return res.json({ ok: true, _id: test._id });
     req.flash('success', 'Test muvaffaqiyatli yaratildi');
-    res.redirect(`/admin/topics/${req.params.id}`);
+    res.redirect(req.params.slug ? `/admin/sections/${req.params.slug}` : `/admin/topics/${req.params.id}`);
   } catch (err) {
     console.error(err);
     if (isAjax) return res.status(500).json({ error: 'Server xatosi' });
     req.flash('error', 'Xatolik yuz berdi');
-    res.redirect(`/admin/topics/${req.params.id}/test/create`);
+    res.redirect(req.params.slug ? `/admin/sections/${req.params.slug}/test/create` : `/admin/topics/${req.params.id}/test/create`);
   }
 };
 
@@ -110,9 +111,10 @@ exports.remove = async (req, res) => {
       return res.redirect('back');
     }
     const topicId = test.topicId;
+    const section = test.section;
     await test.deleteOne();
     req.flash('success', 'Test o\'chirildi');
-    res.redirect(`/admin/topics/${topicId}`);
+    res.redirect(topicId ? `/admin/topics/${topicId}` : `/admin/sections/${section}`);
   } catch (err) {
     console.error(err);
     req.flash('error', 'Xatolik yuz berdi');
@@ -198,7 +200,9 @@ exports.showTestPage = async (req, res) => {
       title: test.title,
       layout: 'layouts/main',
       test,
-      topicId: req.params.id
+      topicId: req.params.id || null,
+      sectionSlug: req.params.slug || null,
+      returnUrl: req.params.slug ? `/sections/${req.params.slug}` : `/topics/${req.params.id}`
     });
   } catch (err) {
     console.error(err);

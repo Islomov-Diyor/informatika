@@ -52,7 +52,7 @@
             </div>
             <div class="flex items-center gap-2 flex-shrink-0">
               <% if (mat.fileType === 'pdf') { %>
-                <a href="<%= mat.fileUrl %>" target="_blank"
+                <a href="/api/materials/<%= mat._id %>/view" target="_blank"
                   class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-600 px-3 py-1.5 rounded-lg transition">Ko'rish</a>
               <% } %>
               <a href="/api/materials/<%= mat._id %>/download"

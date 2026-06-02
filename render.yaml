@@ -12,8 +12,8 @@ services:
         generateValue: true
       - key: MONGODB_URI
         sync: false
-      - key: CLOUDINARY_URL
-        sync: false
+      - key: FILE_STORAGE
+        value: gridfs
       - key: ADMIN_EMAIL
         value: admin@iat.uz
       - key: ADMIN_PASSWORD

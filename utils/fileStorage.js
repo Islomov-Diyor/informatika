@@ -1,51 +1,48 @@
 const path = require('path');
 const fs = require('fs');
 const { Readable } = require('stream');
-const { v4: uuidv4 } = require('uuid');
-const { v2: cloudinary } = require('cloudinary');
+const mongoose = require('mongoose');
+const { ObjectId, GridFSBucket } = require('mongodb');
 
-function cloudinaryEnabled() {
-  return Boolean(
-    process.env.CLOUDINARY_URL ||
-    (process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET)
-  );
+function gridFsEnabled() {
+  return process.env.FILE_STORAGE === 'gridfs';
 }
 
-function configureCloudinary() {
-  if (process.env.CLOUDINARY_URL) return;
-  cloudinary.config({
-    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-    api_key: process.env.CLOUDINARY_API_KEY,
-    api_secret: process.env.CLOUDINARY_API_SECRET
-  });
+function getGridFsBucket() {
+  if (!mongoose.connection.db) {
+    throw new Error('MongoDB hali ulanmagan');
+  }
+  return new GridFSBucket(mongoose.connection.db, { bucketName: 'materialFiles' });
 }
 
-function uploadBuffer(buffer, options) {
-  configureCloudinary();
+function uploadToGridFs(file) {
+  const bucket = getGridFsBucket();
+  const fileId = new ObjectId();
+
   return new Promise((resolve, reject) => {
-    const stream = cloudinary.uploader.upload_stream(options, (error, result) => {
-      if (error) return reject(error);
-      resolve(result);
+    const stream = bucket.openUploadStreamWithId(fileId, file.originalname, {
+      contentType: file.mimetype,
+      metadata: {
+        originalName: file.originalname,
+        size: file.size
+      }
     });
-    Readable.from(buffer).pipe(stream);
+
+    stream.on('error', reject);
+    stream.on('finish', () => resolve(fileId.toString()));
+    Readable.from(file.buffer).pipe(stream);
   });
 }
 
 async function saveUploadedMaterial(file) {
   const ext = path.extname(file.originalname).toLowerCase().replace('.', '');
 
-  if (cloudinaryEnabled()) {
-    const result = await uploadBuffer(file.buffer, {
-      folder: 'iat-platform/materials',
-      public_id: uuidv4(),
-      resource_type: 'raw',
-      use_filename: false
-    });
-
+  if (gridFsEnabled()) {
+    const storageId = await uploadToGridFs(file);
     return {
-      fileUrl: result.secure_url,
-      storage: 'cloudinary',
-      storageId: result.public_id,
+      fileUrl: `/api/materials/file/${storageId}`,
+      storage: 'gridfs',
+      storageId,
       fileName: file.originalname,
       fileType: ext,
       fileSize: file.size
@@ -63,9 +60,9 @@ async function saveUploadedMaterial(file) {
 }
 
 async function removeStoredMaterial(material) {
-  if (material.storage === 'cloudinary' && material.storageId && cloudinaryEnabled()) {
-    configureCloudinary();
-    await cloudinary.uploader.destroy(material.storageId, { resource_type: 'raw' });
+  if (material.storage === 'gridfs' && material.storageId) {
+    const bucket = getGridFsBucket();
+    await bucket.delete(new ObjectId(material.storageId));
     return;
   }
 
@@ -74,8 +71,34 @@ async function removeStoredMaterial(material) {
   if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
 }
 
+async function streamStoredMaterial(material, res, disposition = 'attachment') {
+  const fileName = material.fileName || 'material';
+
+  if (material.storage === 'gridfs' && material.storageId) {
+    const bucket = getGridFsBucket();
+    res.setHeader('Content-Type', material.fileType === 'pdf'
+      ? 'application/pdf'
+      : 'application/octet-stream');
+    res.setHeader('Content-Disposition', `${disposition}; filename="${encodeURIComponent(fileName)}"`);
+    return bucket.openDownloadStream(new ObjectId(material.storageId)).pipe(res);
+  }
+
+  if (/^https?:\/\//i.test(material.fileUrl)) {
+    return res.redirect(material.fileUrl);
+  }
+
+  const filePath = path.join(__dirname, '../public', material.fileUrl);
+  if (disposition === 'inline') {
+    res.setHeader('Content-Disposition', `inline; filename="${encodeURIComponent(fileName)}"`);
+    return res.sendFile(filePath);
+  }
+
+  return res.download(filePath, fileName || path.basename(filePath));
+}
+
 module.exports = {
-  cloudinaryEnabled,
+  gridFsEnabled,
   saveUploadedMaterial,
-  removeStoredMaterial
+  removeStoredMaterial,
+  streamStoredMaterial
 };

@@ -11,6 +11,7 @@ router.post('/api/topics/:id/materials', adminAuth, upload.single('file'), [
   body('title').trim().notEmpty().withMessage('Material nomi kiritilishi shart')
 ], ctrl.upload);
 router.delete('/api/materials/:id', adminAuth, ctrl.remove);
+router.get('/api/materials/:id/view', auth, ctrl.view);
 router.get('/api/materials/:id/download', auth, ctrl.download);
 
 module.exports = router;

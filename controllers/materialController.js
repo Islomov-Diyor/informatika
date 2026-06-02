@@ -1,7 +1,7 @@
 const path = require('path');
 const { validationResult } = require('express-validator');
 const Material = require('../models/Material');
-const { saveUploadedMaterial, removeStoredMaterial } = require('../utils/fileStorage');
+const { saveUploadedMaterial, removeStoredMaterial, streamStoredMaterial } = require('../utils/fileStorage');
 
 // GET /api/topics/:id/materials
 exports.getByTopic = async (req, res) => {
@@ -75,9 +75,19 @@ exports.download = async (req, res) => {
     if (!material) return res.status(404).send('Topilmadi');
     material.downloadCount += 1;
     await material.save();
-    if (/^https?:\/\//i.test(material.fileUrl)) return res.redirect(material.fileUrl);
-    const filePath = path.join(__dirname, '../public', material.fileUrl);
-    res.download(filePath, material.fileName || path.basename(filePath));
+    await streamStoredMaterial(material, res, 'attachment');
+  } catch (err) {
+    console.error(err);
+    res.status(500).send('Server xatosi');
+  }
+};
+
+// GET /api/materials/:id/view
+exports.view = async (req, res) => {
+  try {
+    const material = await Material.findById(req.params.id);
+    if (!material) return res.status(404).send('Topilmadi');
+    await streamStoredMaterial(material, res, 'inline');
   } catch (err) {
     console.error(err);
     res.status(500).send('Server xatosi');
